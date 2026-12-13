@@ -1,0 +1,140 @@
+<UserControl x:Class="KTClipper.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:KTClipper.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
+             d:DesignWidth="860" d:DesignHeight="760">
+
+    <UserControl.Resources>
+        <!-- One settings row: text on the left, control on the right, a line underneath. -->
+        <Style x:Key="Row" TargetType="Border">
+            <Setter Property="Padding" Value="0,18" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="48,8,48,40" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="Changes are saved as you make them." Style="{StaticResource Text.Lead}" Margin="0,6,0,16" />
+
+            <!-- Download folder -->
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Download folder" Style="{StaticResource Text.Heading}" />
+                        <TextBlock Text="{Binding DownloadFolder}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                   ToolTip="{Binding DownloadFolder}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Button.Ghost}" Content="Open" Command="{Binding OpenFolderCommand}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource Button.Secondary}" Content="Change…" Height="36" Command="{Binding ChangeFolderCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Concurrency -->
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Downloads at the same time" Style="{StaticResource Text.Heading}" />
+                        <TextBlock Text="Others wait in the queue. Lower this on a slow connection."
+                                   Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Concurrent" Content="1" Padding="0"
+                                     IsChecked="{Binding MaxConcurrent, Converter={StaticResource EqualsParameter}, ConverterParameter=1}" />
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Concurrent" Content="2" Padding="0"
+                                     IsChecked="{Binding MaxConcurrent, Converter={StaticResource EqualsParameter}, ConverterParameter=2}" />
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Concurrent" Content="3" Padding="0"
+                                     IsChecked="{Binding MaxConcurrent, Converter={StaticResource EqualsParameter}, ConverterParameter=3}" />
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Concurrent" Content="4" Padding="0"
+                                     IsChecked="{Binding MaxConcurrent, Converter={StaticResource EqualsParameter}, ConverterParameter=4}" />
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Concurrent" Content="5" Padding="0" Margin="0"
+                                     IsChecked="{Binding MaxConcurrent, Converter={StaticResource EqualsParameter}, ConverterParameter=5}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Theme -->
+            <Border Style="{StaticResource Row}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Theme" Style="{StaticResource Text.Heading}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Theme"
+                                     IsChecked="{Binding Theme, Converter={StaticResource EqualsParameter}, ConverterParameter=Dark}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE708;" FontSize="13" Margin="0,0,8,0" />
+                                <TextBlock Text="Dark" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Theme" Margin="0"
+                                     IsChecked="{Binding Theme, Converter={StaticResource EqualsParameter}, ConverterParameter=Light}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE706;" FontSize="13" Margin="0,0,8,0" />
+                                <TextBlock Text="Light" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Notifications -->
+            <Border Style="{StaticResource Row}">
+                <CheckBox Style="{StaticResource CheckBox.Switch}" IsChecked="{Binding NotifyOnComplete}">
+                    <StackPanel>
+                        <TextBlock Text="Tell me when a download finishes" Style="{StaticResource Text.Heading}" />
+                        <TextBlock Text="Shows a short message in the corner of the window." Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+
+            <!-- FFmpeg -->
+            <Border Style="{StaticResource Row}">
+                <Grid DataContext="{Binding Ffmpeg}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="FFmpeg" Style="{StaticResource Text.Heading}" />
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <ProgressBar Value="{Binding Progress}" Margin="0,12,0,0"
+                                     Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" FontSize="12.5"
+                                   TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource Button.Secondary}" Content="Install" Height="36"
+                            VerticalAlignment="Center" Command="{Binding InstallCommand}"
+                            Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                </Grid>
+            </Border>
+
+            <!-- About -->
+            <StackPanel Margin="0,28,0,0">
+                <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Heading}" />
+                <TextBlock Style="{StaticResource Text.Lead}" Margin="0,6,0,0">
+                    Built with YoutubeExplode and FFmpeg. Download only videos you own or have permission to save,
+                    and follow YouTube's Terms of Service.
+                </TextBlock>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

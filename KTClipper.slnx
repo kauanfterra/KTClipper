@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KTClipper.Core/KTClipper.Core.csproj" />
+    <Project Path="src/KTClipper/KTClipper.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KTClipper.Tests/KTClipper.Tests.csproj" />
+  </Folder>
+</Solution>

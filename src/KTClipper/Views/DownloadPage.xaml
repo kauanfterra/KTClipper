@@ -1,0 +1,201 @@
+<UserControl x:Class="KTClipper.Views.DownloadPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:KTClipper.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DownloadPageViewModel}"
+             d:DesignWidth="860" d:DesignHeight="660">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="48,8,48,40" MaxWidth="820" HorizontalAlignment="Left">
+
+            <TextBlock Text="Download a video" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="Paste a YouTube link. KTClipper saves it as an MP4 video or MP3 audio."
+                       Style="{StaticResource Text.Lead}" Margin="0,6,0,24" />
+
+            <!-- Link box -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="LinkBox" Tag="https://www.youtube.com/watch?v=…" Padding="14,0,44,0"
+                         Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Video link" />
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE711;" ToolTip="Clear"
+                        HorizontalAlignment="Right" Margin="0,0,4,0" Width="34" Height="34" FontSize="12"
+                        Command="{Binding ClearCommand}"
+                        Visibility="{Binding LinkText, Converter={StaticResource NullToVisibility}}" />
+                <Button Grid.Column="1" Style="{StaticResource Button.Secondary}" Height="44" Margin="10,0,0,0"
+                        Command="{Binding PasteCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE77F;" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Paste" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Inline error -->
+            <StackPanel Orientation="Horizontal" Margin="2,10,0,0"
+                        Visibility="{Binding InlineError, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE783;" FontSize="14"
+                           Foreground="{DynamicResource Brush.Danger}" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding InlineError}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Quiet hint before anything is pasted -->
+            <TextBlock Margin="2,14,0,0" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                       Visibility="{Binding ShowEmptyHint, Converter={StaticResource BoolToVisibility}}"
+                       Text="Tip: copy a link before opening KTClipper and it fills in here by itself." />
+
+            <!-- Loading placeholder -->
+            <Border Margin="0,28,0,0" Padding="20" CornerRadius="14" Background="{DynamicResource Brush.Surface}"
+                    Visibility="{Binding IsLoadingPreview, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Skeleton}" Height="180" CornerRadius="10" />
+                    <StackPanel Grid.Column="1" Margin="24,4,0,0">
+                        <Border Style="{StaticResource Skeleton}" Height="18" Margin="0,0,40,10" />
+                        <Border Style="{StaticResource Skeleton}" Height="18" Margin="0,0,120,18" />
+                        <Border Style="{StaticResource Skeleton}" Height="13" Width="140" HorizontalAlignment="Left" />
+                        <TextBlock Text="Looking up the video…" Style="{StaticResource Text.Caption}" Margin="0,40,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Preview -->
+            <Border Margin="0,28,0,0" Padding="20" CornerRadius="14" Background="{DynamicResource Brush.Surface}"
+                    Visibility="{Binding HasPreview, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Thumbnail framed by a camera viewfinder -->
+                    <Grid Width="320" Height="180" VerticalAlignment="Top">
+                        <Border CornerRadius="10" Margin="10" Background="{DynamicResource Brush.Raised}">
+                            <Border.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Border Width="300" Height="160" CornerRadius="10" Background="Black" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Border.OpacityMask>
+                            <Image Source="{Binding Preview.ThumbnailUrl, Converter={StaticResource UrlToImage}, ConverterParameter=640}"
+                                   Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,18"
+                                Padding="7,2" CornerRadius="5" Background="#CC000000">
+                            <TextBlock Text="{Binding DurationText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                        </Border>
+
+                        <Grid x:Name="Viewfinder" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasPreview}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                         From="1.08" To="1" Duration="0:0:0.32">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <BackEase EasingMode="EaseOut" Amplitude="0.4" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                         From="1.08" To="1" Duration="0:0:0.32">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <BackEase EasingMode="EaseOut" Amplitude="0.4" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                         From="0" To="1" Duration="0:0:0.2" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Path Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stretch="None"
+                                  Data="M2,24 V2 H24 M296,2 H318 V24 M318,156 V178 H296 M24,178 H2 V156" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Details and options -->
+                    <StackPanel Grid.Column="1" Margin="24,8,0,0">
+                        <TextBlock Text="{Binding Preview.Title}" Style="{StaticResource Text.Heading}" FontSize="18"
+                                   TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" LineHeight="25" />
+                        <TextBlock Text="{Binding Preview.Author}" Style="{StaticResource Text.Caption}" FontSize="13.5" Margin="0,4,0,20" />
+
+                        <TextBlock Text="Save as" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Format" IsChecked="{Binding IsVideo}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE714;" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Video (MP4)" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource RadioButton.Segment}" GroupName="Format" IsChecked="{Binding IsAudio}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xEC4F;" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Audio (MP3)" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </WrapPanel>
+
+                        <StackPanel Margin="0,18,0,0" Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="Quality" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                            <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding SelectedQuality}"
+                                      HorizontalAlignment="Left" AutomationProperties.Name="Video quality" />
+                        </StackPanel>
+
+                        <Button Style="{StaticResource Button.Primary}" Margin="0,26,0,0" HorizontalAlignment="Left"
+                                Command="{Binding DownloadCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE896;" FontSize="15" Margin="0,0,10,0" />
+                                <TextBlock Text="Download" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding SaveLocationText}" Style="{StaticResource Text.Caption}" Margin="0,10,0,0"
+                                   ToolTip="{Binding SaveLocationText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- FFmpeg needed -->
+            <Border Margin="0,16,0,0" Padding="20" CornerRadius="14" BorderThickness="1"
+                    Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Accent}"
+                    Visibility="{Binding NeedsFfmpeg, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel DataContext="{Binding Ffmpeg}">
+                    <TextBlock Text="One more thing: KTClipper needs FFmpeg" Style="{StaticResource Text.Heading}" />
+                    <TextBlock Style="{StaticResource Text.Lead}" Margin="0,6,0,16" Foreground="{DynamicResource Brush.Text}"
+                               Text="FFmpeg is a free tool that joins the video and audio tracks and converts audio to MP3. KTClipper can download it for you (about 100 MB, one time only). Your download starts right after." />
+                    <ProgressBar Value="{Binding Progress}" Margin="0,0,0,16"
+                                 Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" Margin="0,0,0,12"
+                               Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Primary}" Content="Install FFmpeg" Command="{Binding InstallCommand}" />
+                        <Button Style="{StaticResource Button.Ghost}" Content="Not now" Margin="10,0,0,0"
+                                Command="{Binding DataContext.DismissFfmpegCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

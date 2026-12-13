@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Ink and amber: an editing suite with the record light on. -->
+    <SolidColorBrush x:Key="Brush.Background" Color="#16131D" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#1E1A28" />
+    <SolidColorBrush x:Key="Brush.Raised" Color="#282336" />
+    <SolidColorBrush x:Key="Brush.Line" Color="#352F45" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#EEEAF6" />
+    <SolidColorBrush x:Key="Brush.Muted" Color="#9D96B0" />
+
+    <SolidColorBrush x:Key="Brush.Accent" Color="#F5B13D" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#FFC25C" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#F5B13D" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#2EF5B13D" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#1B1405" />
+
+    <SolidColorBrush x:Key="Brush.Success" Color="#5BD6A2" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#F2677A" />
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#26F2677A" />
+    <SolidColorBrush x:Key="Brush.Overlay" Color="#B30B0910" />
+    <SolidColorBrush x:Key="Brush.Skeleton" Color="#332D42" />
+
+    <Color x:Key="Color.Shadow">#000000</Color>
+
+</ResourceDictionary>
